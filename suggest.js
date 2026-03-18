@@ -6,11 +6,12 @@ class Suggest {
 		this.search = document.querySelector('.search-bar');
 		this.suggestLine = this.createElement('div', 'suggest');
 		this.page.appendChild(this.suggestLine);
+		this.debounceTimer = null;
 
 		this.search.addEventListener('input', () => {
 			this.handleInput(this.search.value);
 		})
-		}
+	}
 
 	async searchRepository(query) {
 		return await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&per_page=5`)
@@ -20,17 +21,22 @@ class Suggest {
 	async handleInput(value) {
 		if(!value) {
 			this.suggestLine.style.display = 'none';
+			clearTimeout(this.debounceTimer);
 			return;
 		}
 		this.suggestLine.style.display = 'block';
 		this.suggestLine.textContent = 'Загрузка...';
 
-		try {
-			const repository = await this.searchRepository(value);
-			this.addSuggestion(repository);
-		} catch (error) {
-			this.suggestLine.textContent = 'Ошибка';
-		}
+		clearTimeout(this.debounceTimer);
+		this.debounceTimer = setTimeout(async () => {
+			try {
+				const repository = await this.searchRepository(value);
+				this.addSuggestion(repository);
+			} catch (error) {
+				this.suggestLine.textContent = 'Ошибка';
+				console.error('Ошибка:', error);
+			}
+		})
 	}	
 
 	createElement(tag, className) {
@@ -43,7 +49,7 @@ class Suggest {
 
 	addSuggestion(repository) {
 		this.suggestLine.innerHTML = '';
-		repository.forEach(item => {
+		repository.items.forEach(item => {
 			let suggestion = this.createElement('div', 'suggest');
 			suggestion.textContent = item.full_name;
 			this.suggestLine.appendChild(suggestion);
