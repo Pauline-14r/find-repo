@@ -36,49 +36,50 @@ const debounceSearch = debounce(async () => {
 
 input.addEventListener('input', debounceSearch);
 
-async function renderResults(repos) {
-	selectedRepoContainer.innerHTML = '';
+function renderResults(repos) {
+	resultsContainer.innerHTML = '';
 	repos.forEach(element => {
 		let repo = document.createElement('div');
 		repo.classList.add('repo-item');
 		repo.innerHTML = `
 		<span>${element.full_name} - ${element.stargazers_count} ⭐</span>
 		<button class='add-button' 
-		onclick="addToFavorites('${element.full_name}', ${element.stargazers_count}, '${element.html_url}')">
+		onclick="addToFavorites('${element.full_name}', ${element.stargazers_count}, '${element.html_url}', '${element.id}')">
 		Добавить</button>`;
 		resultsContainer.appendChild(repo);
 	});
 };
 
-async function renderFavorites() {
+function renderFavorites() {
 	selectedRepoContainer.innerHTML = '';
-	favorites.forEach((element, index) => {
+	favorites.forEach(element => {
 		let favorite = document.createElement('div');
 		favorite.classList.add('favorite-item');
 		favorite.innerHTML = `
 		<span>${element.full_name} - ${element.stargazers_count} ⭐</span>
 		<button class='remove-button' 
-		onclick='removeFromFavorites('${index}')>
+		onclick='removeFromFavorites("${element.id}")'>
 		X</button>`;
-		resultsContainer.appendChild(favorite);
+		selectedRepoContainer.appendChild(favorite);
 	})
 }
 
-function addToFavorites(name, stars, url) {
+function addToFavorites(name, stars, url, id) {
 	let favoriteRepo = {
 		full_name: name,
 		stargazers_count: stars,
-		url: url
+		url: url,
+		id: id
 	};
 	if (!favorites.some(fav => fav.full_name === name)) {
 		favorites.push(favoriteRepo);
-		renderFavorites(favorites);
+		renderFavorites();
 	}
 }
 
-async function removeFromFavorites(index) {
-	favorites.splice(index, 1);
-  renderFavorites(favorites);
+function removeFromFavorites(id) {
+	favorites = favorites.filter(item => item.id !== id);
+  renderFavorites();
 }
 
 async function findRepo() {
